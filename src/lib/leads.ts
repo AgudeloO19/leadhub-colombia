@@ -61,7 +61,7 @@ export interface ContactDraft {
   readonly whatsappUrl: string | null;
 }
 
-export function contactDraft(lead: Lead): ContactDraft {
+export function contactDraft(lead: Lead, opening?: string): ContactDraft {
   const niche = requireNiche(lead.nicheId);
   const message = buildFirstMessage(
     {
@@ -72,6 +72,7 @@ export function contactDraft(lead: Lead): ContactDraft {
       reviewCount: lead.reviewCount,
     },
     senderFromEnv(),
+    opening,
   );
   // Los leads demo usan números inventados: nunca generamos enlace para ellos.
   const whatsappUrl = lead.phone && lead.source !== "demo" ? whatsappLink(lead.phone, message) : null;

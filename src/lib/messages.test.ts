@@ -29,3 +29,18 @@ test("siempre incluye la opción de no ser contactado", () => {
   );
   expect(msg).toContain("no vuelvo a contactarte");
 });
+
+test("incluye el sitio web solo cuando está configurado", () => {
+  const ctx = { businessName: "Café Sol", city: "Cali", niche: findNiche("otro")!, hasWebsite: true, reviewCount: 3 };
+  expect(buildFirstMessage(ctx, { ...sender, website: "https://aegisia.co" })).toContain("https://aegisia.co");
+  expect(buildFirstMessage(ctx, sender)).not.toContain("http");
+});
+
+test("usa la apertura personalizada y conserva saludo y opción de no contacto", () => {
+  const ctx = { businessName: "Café Sol", city: "Cali", niche, hasWebsite: true, reviewCount: 300 };
+  const msg = buildFirstMessage(ctx, sender, "Vi que muchos clientes los buscan por WhatsApp para reservar.");
+  expect(msg).toContain("muchos clientes los buscan");
+  expect(msg).not.toContain("reseñas en Google");
+  expect(msg).toContain("Soy Jorge, de DTA");
+  expect(msg).toContain("no vuelvo a contactarte");
+});

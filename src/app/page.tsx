@@ -10,25 +10,37 @@ import { LEAD_STATUSES, type Lead, type LeadStatus } from "@/lib/types";
 export const dynamic = "force-dynamic";
 
 interface PageProps {
-  readonly searchParams: Promise<{ estado?: string; nicho?: string; wa?: string }>;
+  readonly searchParams: Promise<Filters>;
+}
+
+interface Filters {
+  readonly estado?: string;
+  readonly nicho?: string;
+  readonly wa?: string;
+  readonly ciudad?: string;
+  /** "1": solo negocios con una reseña que dice que no contestan. */
+  readonly queja?: string;
 }
 
 function isStatus(value: string | undefined): value is LeadStatus {
   return LEAD_STATUSES.includes(value as LeadStatus);
 }
 
-function applyFilters(leads: readonly Lead[], estado?: string, nicho?: string, wa?: string): Lead[] {
+function applyFilters(leads: readonly Lead[], { estado, nicho, wa, ciudad, queja }: Filters): Lead[] {
   return leads
     .filter((lead) => (isStatus(estado) ? lead.status === estado : lead.status !== "no_contactar"))
     .filter((lead) => !nicho || lead.nicheId === nicho)
     .filter((lead) => wa !== "1" || lead.phone?.kind === "mobile")
+    .filter((lead) => !ciudad || lead.city === ciudad)
+    .filter((lead) => queja !== "1" || Boolean(lead.complaint))
     .toSorted((a, b) => b.score - a.score);
 }
 
 export default async function DashboardPage({ searchParams }: PageProps) {
-  const { estado, nicho, wa } = await searchParams;
+  const filters = await searchParams;
+  const { estado, nicho, wa } = filters;
   const all = await leadRepository.findAll();
-  const leads = applyFilters(all, estado, nicho, wa);
+  const leads = applyFilters(all, filters);
 
   return (
     <main className="shell">

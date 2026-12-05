@@ -169,7 +169,7 @@ export const NICHES: readonly Niche[] = [
   },
 ];
 
-export const CITIES = ["Medellín", "Bogotá", "Envigado", "Sabaneta", "Itagüí", "Bello", "Rionegro"] as const;
+export const CITIES = ["Medellín", "Bogotá", "Envigado", "Sabaneta", "Itagüí", "Bello", "Rionegro", "Neiva"] as const;
 
 export function findNiche(id: string): Niche | undefined {
   return NICHES.find((niche) => niche.id === id);

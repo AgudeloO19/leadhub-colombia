@@ -3,7 +3,7 @@
 Plataforma de prospección para vender desarrollo de software y automatización a negocios en Colombia.
 
 1. **Busca** negocios por rubro y ciudad en Google Maps (Places API).
-2. **Puntúa** cada uno de 0 a 100 según su oportunidad: rubro, si tiene celular (WhatsApp), volumen de reseñas, si tiene sitio web y qué tan bueno es.
+2. **Puntúa** cada uno de 0 a 100 según su oportunidad: rubro, si tiene celular (WhatsApp), volumen de reseñas, si tiene sitio web y qué tan bueno es, y si sus reseñas dicen que no contestan (sale con la cita y la fecha).
 3. **Contacta**: prepara un primer mensaje personalizado y lo abre en WhatsApp con un clic (`wa.me`). Tú lo revisas y lo envías.
 4. **Propone**: genera una propuesta con soluciones, precios en COP y plazos (con Claude, o con plantilla si no hay key). Se imprime o se guarda como PDF.
 5. **Sigue**: estados (nuevo → contactado → respondió → propuesta → ganado/perdido) y notas.
@@ -30,6 +30,7 @@ Abre http://localhost:3000. Sin keys, la app corre en **modo demo** con negocios
 2. Crea una API key y restríngela a esa API.
 3. Ponla en `GOOGLE_PLACES_API_KEY`. Cada búsqueda trae hasta 60 negocios (3 páginas).
    Google cobra por solicitud y da un cupo gratis mensual. Revisa los precios vigentes en la consola.
+   LeadHub pide también las reseñas (Google da hasta 5 por negocio) para encontrar quejas como «no contestan» o «te dejan en visto»; eso pasa la búsqueda a la tarifa *Enterprise + Atmosphere* de Google.
 
 ### Claude (opcional)
 

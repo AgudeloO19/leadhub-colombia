@@ -3,6 +3,7 @@
 // Sin GOOGLE_PLACES_API_KEY se usan datos de demostración.
 
 import { z } from "zod";
+import { findUnansweredComplaint } from "./complaints";
 import { demoBusinesses } from "./demo-data";
 import type { BusinessInput } from "./types";
 
@@ -23,8 +24,25 @@ const FIELD_MASK = [
   "places.primaryTypeDisplayName",
   "places.googleMapsUri",
   "places.businessStatus",
+  // Las reseñas pasan la búsqueda al SKU «Enterprise + Atmosphere» (1.000 gratis al mes;
+  // cada búsqueda gasta hasta 3). Sirven para ver quién se queja de que no contestan.
+  "places.reviews",
   "nextPageToken",
 ].join(",");
+
+const reviewSchema = z.object({
+  rating: z.number().optional(),
+  text: z.object({ text: z.string() }).optional(),
+  originalText: z.object({ text: z.string() }).optional(),
+  relativePublishTimeDescription: z.string().optional(),
+});
+
+function reviewText(review: z.infer<typeof reviewSchema>) {
+  return {
+    text: (review.originalText?.text ?? review.text?.text ?? "").trim(),
+    when: review.relativePublishTimeDescription ?? null,
+  };
+}
 
 const placeSchema = z.object({
   id: z.string(),
@@ -38,6 +56,7 @@ const placeSchema = z.object({
   primaryTypeDisplayName: z.object({ text: z.string() }).optional(),
   googleMapsUri: z.string().optional(),
   businessStatus: z.string().optional(),
+  reviews: z.array(reviewSchema).optional(),
 });
 
 const responseSchema = z.object({
@@ -63,6 +82,7 @@ function toBusiness(place: z.infer<typeof placeSchema>): BusinessInput {
     category: place.primaryTypeDisplayName?.text ?? null,
     mapsUrl: place.googleMapsUri ?? null,
     source: "google",
+    complaint: findUnansweredComplaint((place.reviews ?? []).map(reviewText)),
   };
 }
 

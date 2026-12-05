@@ -6,6 +6,7 @@ import type { Niche } from "./niches";
 export interface Sender {
   readonly name: string;
   readonly company: string;
+  readonly website?: string; // se incluye en el primer mensaje si está configurado
 }
 
 export interface MessageContext {
@@ -26,11 +27,16 @@ function observation(ctx: MessageContext): string {
   return `Encontré ${ctx.businessName} en Google Maps buscando negocios en ${ctx.city}.`;
 }
 
-export function buildFirstMessage(ctx: MessageContext, sender: Sender): string {
+/**
+ * `opening` reemplaza la observación genérica cuando hay un análisis del negocio.
+ * El saludo, la invitación y la opción de no recibir más mensajes nunca cambian.
+ */
+export function buildFirstMessage(ctx: MessageContext, sender: Sender, opening?: string): string {
+  const middle = opening?.trim() ? [opening.trim()] : [observation(ctx), `Nosotros ${ctx.niche.hook}.`];
   return [
     `Hola, ¿qué tal? Soy ${sender.name}, de ${sender.company}.`,
-    observation(ctx),
-    `Nosotros ${ctx.niche.hook}.`,
+    ...middle,
+    ...(sender.website ? [`Puedes ver lo que hacemos en ${sender.website}`] : []),
     "¿Te puedo enviar una propuesta corta, sin compromiso, con ideas para tu negocio?",
     "Si prefieres que no te escriba más, dímelo y no vuelvo a contactarte.",
   ].join("\n\n");
@@ -40,5 +46,6 @@ export function senderFromEnv(): Sender {
   return {
     name: process.env.SENDER_NAME?.trim() || "Tu nombre",
     company: process.env.SENDER_COMPANY?.trim() || "Tu empresa",
+    website: process.env.SENDER_WEBSITE?.trim() || undefined,
   };
 }

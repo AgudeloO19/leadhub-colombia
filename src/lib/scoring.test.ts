@@ -54,6 +54,16 @@ describe("scoreBusiness", () => {
     );
   });
 
+  test("una reseña que dice que no contestan suma y sale de segunda en los motivos", () => {
+    const withSite = { ...base, website: "https://sonrisa.co" };
+    const phone = normalizeColombianPhone(base.phoneRaw);
+    const quiet = scoreBusiness(withSite, phone, clinicas, goodSite, NOW);
+    const complaint = { quote: "Nunca contestan el WhatsApp.", when: "hace 2 meses", count: 2 };
+    const result = scoreBusiness({ ...withSite, complaint }, phone, clinicas, goodSite, NOW);
+    expect(result.score).toBe(quiet.score + 15);
+    expect(result.reasons[1]).toBe("2 reseñas dicen que no contestan: «Nunca contestan el WhatsApp.» (hace 2 meses)");
+  });
+
   test("nunca pasa de 100", () => {
     const lowRating = { ...base, rating: 3.2 };
     const result = scoreBusiness(lowRating, normalizeColombianPhone("3105551234"), clinicas, null, NOW);

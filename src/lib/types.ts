@@ -1,3 +1,4 @@
+import type { UnansweredComplaint } from "./complaints";
 import type { NormalizedPhone } from "./phone";
 
 export const LEAD_STATUSES = [
@@ -45,6 +46,8 @@ export interface BusinessInput {
   readonly category: string | null;
   readonly mapsUrl: string | null;
   readonly source: "google" | "demo";
+  /** Reseña que dice que no contestan (solo en búsquedas con Google). */
+  readonly complaint?: UnansweredComplaint | null;
 }
 
 export interface Proposal {

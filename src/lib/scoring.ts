@@ -1,6 +1,7 @@
 // Puntaje de oportunidad (0–100): qué tan probable es que este negocio
 // necesite y compre una automatización, y qué tan fácil es contactarlo.
 
+import type { UnansweredComplaint } from "./complaints";
 import type { Niche } from "./niches";
 import type { NormalizedPhone } from "./phone";
 import type { BusinessInput, SiteAudit } from "./types";
@@ -54,6 +55,16 @@ function reputationSignal(rating: number | null, reviewCount: number): Signal | 
   return null;
 }
 
+const COMPLAINT_POINTS = 15;
+
+// Va de segunda en los motivos porque es la razón más concreta para escribirles.
+function complaintSignal(complaint: UnansweredComplaint | null): Signal | null {
+  if (!complaint) return null;
+  const who = complaint.count === 1 ? "Una reseña dice" : `${complaint.count} reseñas dicen`;
+  const when = complaint.when ? ` (${complaint.when.toLowerCase()})` : "";
+  return { points: COMPLAINT_POINTS, reason: `${who} que no contestan: «${complaint.quote}»${when}` };
+}
+
 export function scoreBusiness(
   business: BusinessInput,
   phone: NormalizedPhone | null,
@@ -61,14 +72,16 @@ export function scoreBusiness(
   audit: SiteAudit | null,
   now: Date = new Date(),
 ): ScoreResult {
-  const signals: Signal[] = [
+  const complaint = complaintSignal(business.complaint ?? null);
+  const reputation = reputationSignal(business.rating, business.reviewCount);
+  const signals: readonly Signal[] = [
     { points: niche.automationFit, reason: `Rubro con alta necesidad de automatización (${niche.label})` },
+    ...(complaint ? [complaint] : []),
     contactSignal(phone),
     demandSignal(business.reviewCount),
     ...websiteSignals(business.website, audit, now),
+    ...(reputation ? [reputation] : []),
   ];
-  const reputation = reputationSignal(business.rating, business.reviewCount);
-  if (reputation) signals.push(reputation);
 
   const total = signals.reduce((sum, signal) => sum + signal.points, 0);
   return {
